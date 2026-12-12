@@ -31,7 +31,8 @@ class Settings(BaseSettings):
     CORS_ORIGINS: str = (
         "http://localhost:5500,http://127.0.0.1:5500,"
         "http://localhost:3000,http://127.0.0.1:3000,"
-        "https://foodrescue-99t8sfhdb-bhavya-chennam.vercel.app"
+        "https://foodrescue-99t8sfhdb-bhavya-chennam.vercel.app,"
+        "https://foodrescue-ai-five.vercel.app"
     )
 
     model_config = SettingsConfigDict(
@@ -51,10 +52,14 @@ class Settings(BaseSettings):
     @field_validator("CORS_ORIGINS")
     @classmethod
     def include_deployed_frontend(cls, value: str) -> str:
-        deployed_origin = "https://foodrescue-99t8sfhdb-bhavya-chennam.vercel.app"
+        deployed_origins = (
+            "https://foodrescue-99t8sfhdb-bhavya-chennam.vercel.app",
+            "https://foodrescue-ai-five.vercel.app",
+        )
         origins = [origin.strip() for origin in value.split(",") if origin.strip()]
-        if deployed_origin not in origins:
-            origins.append(deployed_origin)
+        for origin in deployed_origins:
+            if origin not in origins:
+                origins.append(origin)
         return ",".join(origins)
 
     @field_validator("SECRET_KEY", mode="before")
